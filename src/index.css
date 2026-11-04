@@ -1,0 +1,216 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper-bg: #fbfaf6;
+    --paper-cream: #f4efe6;
+    --ink-primary: #1e293b;
+    --blueprint-blue: #2563eb;
+    --grid-line: rgba(180, 165, 140, 0.22);
+    --grid-major: rgba(180, 165, 140, 0.45);
+  }
+
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-scrolling iframe {
+    pointer-events: none;
+  }
+
+  body {
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
+    font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Clean Organic Paper Backgrounds (No harsh gridlines or straightlines) */
+.bg-graph-paper {
+  background-color: #f5f0e8;
+}
+
+/* Hero Soft Paper Background */
+.bg-hero-grid {
+  background-color: #fbfaf6;
+}
+
+/* Clean Notebook Paper Background without ruled lines */
+.bg-lined-paper {
+  background-color: #fdfbf7;
+}
+
+/* Soft paper shadow tone */
+.crosshatch-pattern {
+  background-color: rgba(30, 41, 59, 0.03);
+}
+
+.crosshatch-pattern-dark {
+  background-color: rgba(30, 41, 59, 0.06);
+}
+
+/* Hand-drawn sketch border effects */
+.sketch-border {
+  border: 2px solid #1e293b;
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+}
+
+.sketch-border-subtle {
+  border: 1.5px solid rgba(30, 41, 59, 0.65);
+  border-radius: 4px;
+}
+
+/* Blueprint highlighter stroke */
+.highlight-yellow {
+  background: linear-gradient(120deg, rgba(254, 240, 138, 0) 0%, rgba(254, 240, 138, 0.8) 15%, rgba(254, 240, 138, 0.85) 85%, rgba(254, 240, 138, 0) 100%);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.highlight-green {
+  background: linear-gradient(120deg, rgba(187, 247, 208, 0) 0%, rgba(187, 247, 208, 0.8) 15%, rgba(187, 247, 208, 0.85) 85%, rgba(187, 247, 208, 0) 100%);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+.highlight-blue {
+  background: linear-gradient(120deg, rgba(191, 219, 254, 0) 0%, rgba(191, 219, 254, 0.85) 15%, rgba(191, 219, 254, 0.9) 85%, rgba(191, 219, 254, 0) 100%);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4efe6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 2px solid #f4efe6;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==========================================================================
+   PRINT STYLES FOR RECRUITER 1-PAGE EXECUTIVE RESUME
+   Ensures window.print() exports ONLY the clean 1-2 page resume dossier
+   and completely suppresses all background scenes, docks, navigation & 3D canvases
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 1. Eliminate entire website background (prevents 22-page document sprawl) */
+  section,
+  nav,
+  header,
+  footer,
+  aside,
+  canvas,
+  .architectural-grid,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Hide everything under #root except the modal dialog */
+  #root > div > *:not([role="dialog"]) {
+    display: none !important;
+  }
+
+  /* 2. Dialog wrapper becomes a plain block flow element */
+  [role="dialog"] {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  /* Hide modal backdrop overlay */
+  [role="dialog"] > div:first-child {
+    display: none !important;
+  }
+
+  /* 3. Modal Card prints cleanly as an executive resume */
+  #recruiter-quick-view-printable {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* 4. Hide interactive controls in print */
+  [role="dialog"] button,
+  .print\\:hidden {
+    display: none !important;
+  }
+
+  /* 5. Scroll container expands fully without clipping */
+  #recruiter-quick-view-printable .overflow-y-auto {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  /* 6. Avoid awkward page breaks inside cards */
+  .timeline-card,
+  .project-card,
+  .print-break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
