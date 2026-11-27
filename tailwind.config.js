@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -11,7 +8,6 @@ export default {
           light: '#fbfaf6',
           cream: '#f4efe6',
           ruled: '#e2d9cc',
-          border: 'rgba(180, 165, 140, 0.35)',
         },
         ink: {
           DEFAULT: '#1e293b',
@@ -31,26 +27,39 @@ export default {
           pink: '#fbcfe8',
           cyan: '#bae6fd',
         },
-        marker: {
-          dark: '#1e2436',
-        },
       },
       fontFamily: {
-        display: ['"Architects Daughter"', 'Caveat', 'cursive'],
-        handwriting: ['Caveat', '"Architects Daughter"', 'cursive'],
-        sketch: ['"Space Grotesk"', 'sans-serif'],
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
+        handwriting: ['Caveat', 'cursive'],
+        sketch: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        sketch: '3px 3px 0px rgba(30, 41, 59, 0.85)',
-        'sketch-lg': '6px 6px 0px rgba(30, 41, 59, 0.9)',
-        'sketch-blue': '4px 4px 0px rgba(37, 99, 235, 0.85)',
-        'sketch-yellow': '4px 4px 0px #fef08a',
-        'paper-sheet': '0 10px 30px -10px rgba(50, 45, 35, 0.15), 0 2px 8px -2px rgba(50, 45, 35, 0.1)',
+        soft: '0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 8px -2px rgba(15, 23, 42, 0.06)',
+        lift: '0 2px 4px -1px rgba(15, 23, 42, 0.04), 0 18px 36px -14px rgba(15, 23, 42, 0.18)',
+        float: '0 30px 60px -24px rgba(15, 23, 42, 0.28), 0 10px 20px -10px rgba(15, 23, 42, 0.10)',
+        glow: '0 1px 2px rgba(15, 23, 42, 0.12), 0 8px 20px -8px rgba(37, 99, 235, 0.55)',
+      },
+      keyframes: {
+        'fade-in': {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'modal-in': {
+          from: { opacity: '0', transform: 'translateY(24px) scale(0.98)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'bounce-slow': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(5px)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'modal-in': 'modal-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'bounce-slow': 'bounce-slow 1.8s ease-in-out infinite',
       },
     },
   },
   plugins: [],
-}
-
+};

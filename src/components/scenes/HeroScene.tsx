@@ -1,308 +1,133 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { PORTFOLIO_DATA, RoleLens } from '../../data/portfolioData';
-import { ArrowDown, Sparkles } from 'lucide-react';
+import React from 'react';
+import { ArrowDown, ArrowRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { PORTFOLIO_DATA } from '../../data/portfolioData';
+import { ROLE_LENSES, RoleLens } from '../../types';
 import { useSmoothScroll } from '../layout/SmoothScrollProvider';
+import { ParticleName } from '../ui/ParticleName';
 
 interface HeroSceneProps {
   currentRole: RoleLens;
-  onRoleChange?: (role: RoleLens) => void;
+  onRoleChange: (role: RoleLens) => void;
+  onOpenQuickView: () => void;
 }
 
-interface TextParticle {
-  x: number;
-  y: number;
-  originX: number;
-  originY: number;
-  vx: number;
-  vy: number;
-  size: number;
-  color: string;
-  alpha: number;
-}
-
-export const HeroScene: React.FC<HeroSceneProps> = ({ currentRole, onRoleChange }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mousePos = useRef({ x: -1000, y: -1000, isHovering: false });
+export const HeroScene: React.FC<HeroSceneProps> = ({ currentRole, onRoleChange, onOpenQuickView }) => {
   const { scrollTo } = useSmoothScroll();
-  const [particlesLoaded, setParticlesLoaded] = useState(false);
-
-  // Active title based on role lens
-  const activeTitle = PORTFOLIO_DATA.personal.primaryTitles[currentRole];
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId: number;
-    let particles: TextParticle[] = [];
-
-    const initParticles = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.parentElement?.clientWidth || window.innerWidth;
-      const height = Math.min(Math.max(window.innerHeight * 0.42, 240), 400);
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.scale(dpr, dpr);
-
-      // Create an offscreen canvas to sample text pixels
-      const offscreen = document.createElement('canvas');
-      const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
-      if (!offCtx) return;
-
-      offscreen.width = width;
-      offscreen.height = height;
-
-      // Render text on offscreen
-      offCtx.fillStyle = '#1e293b';
-      offCtx.textAlign = 'center';
-      offCtx.textBaseline = 'middle';
-
-      // Adaptive font size based on container width
-      const fontSize = Math.min(width / 7.2, 96);
-      offCtx.font = `900 ${fontSize}px 'Space Grotesk', 'Architects Daughter', sans-serif`;
-      offCtx.fillText('SIFAT NILOY', width / 2, height / 2);
-
-      const imgData = offCtx.getImageData(0, 0, width, height).data;
-      const step = width < 600 ? 5 : 4; // Particle density
-      const newParticles: TextParticle[] = [];
-
-      const colors = ['#1e293b', '#2563eb', '#1d4ed8', '#3b82f6', '#0f172a'];
-
-      for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-          const index = (y * width + x) * 4;
-          const alpha = imgData[index + 3];
-
-          if (alpha > 128) {
-            // Random initial dispersed position
-            const angle = Math.random() * Math.PI * 2;
-            const dist = 100 + Math.random() * 250;
-            const originX = x;
-            const originY = y;
-
-            newParticles.push({
-              x: originX + Math.cos(angle) * dist,
-              y: originY + Math.sin(angle) * dist,
-              originX,
-              originY,
-              vx: 0,
-              vy: 0,
-              size: Math.random() > 0.85 ? 2.5 : 1.8,
-              color: colors[Math.floor(Math.random() * colors.length)],
-              alpha: 0.85 + Math.random() * 0.15,
-            });
-          }
-        }
-      }
-
-      particles = newParticles;
-      setParticlesLoaded(true);
-    };
-
-    initParticles();
-
-    // Mouse tracking over canvas
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mousePos.current.x = e.clientX - rect.left;
-      mousePos.current.y = e.clientY - rect.top;
-      mousePos.current.isHovering = true;
-    };
-
-    const handleMouseLeave = () => {
-      mousePos.current.isHovering = false;
-      mousePos.current.x = -1000;
-      mousePos.current.y = -1000;
-    };
-
-    canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('mouseleave', handleMouseLeave);
-    window.addEventListener('resize', initParticles);
-
-    // Particle simulation loop
-    const render = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-
-      const mouse = mousePos.current;
-      const repelRadius = 85;
-      const repelForce = 5;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        // Mouse repulsion
-        const dx = mouse.x - p.x;
-        const dy = mouse.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < repelRadius && mouse.isHovering) {
-          const angle = Math.atan2(dy, dx);
-          const force = ((repelRadius - dist) / repelRadius) * repelForce;
-          p.vx -= Math.cos(angle) * force;
-          p.vy -= Math.sin(angle) * force;
-        }
-
-        // Spring return to origin
-        const homeDx = p.originX - p.x;
-        const homeDy = p.originY - p.y;
-        p.vx += homeDx * 0.055;
-        p.vy += homeDy * 0.055;
-
-        // Friction damping
-        p.vx *= 0.82;
-        p.vy *= 0.82;
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Draw particle
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-
-    return () => {
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseleave', handleMouseLeave);
-      window.removeEventListener('resize', initParticles);
-      cancelAnimationFrame(animId);
-    };
-  }, []);
+  const { personal } = PORTFOLIO_DATA;
 
   return (
     <section
       id="hero"
-      className="relative z-20 min-h-screen w-full flex flex-col justify-between items-center bg-[#fbfaf6] pt-24 pb-16 px-4 md:px-8 overflow-hidden"
-      style={{ minHeight: '100vh' }}
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-paper-light paper-dots pt-24 pb-10 sm:pt-28"
     >
-      {/* 3 Animated Floating Pastel Color Blobs */}
-      <div
-        className="absolute top-12 left-10 w-80 h-80 rounded-full bg-[#6ee7b7]/30 blur-3xl pointer-events-none animate-pulse"
-        style={{ animationDuration: '7s' }}
-      />
-      <div
-        className="absolute bottom-20 left-16 w-96 h-96 rounded-full bg-[#7dd3fc]/25 blur-3xl pointer-events-none animate-pulse"
-        style={{ animationDuration: '9s' }}
-      />
-      <div
-        className="absolute bottom-16 right-10 w-96 h-96 rounded-full bg-[#fda4af]/25 blur-3xl pointer-events-none animate-pulse"
-        style={{ animationDuration: '8s' }}
-      />
-
-      {/* Top Header Badge */}
-      <div className="z-10 flex flex-col items-center text-center mt-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/80 backdrop-blur-sm border border-[#1e293b]/20 rounded-full shadow-sm text-xs font-mono text-[#475569]">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>DHAKA, BANGLADESH · MSc DATA SCIENCE (UIU)</span>
-        </div>
+      {/* Soft colour wash */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-emerald-200/35 blur-3xl" />
+        <div className="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-sky-200/40 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-rose-200/30 blur-3xl" />
       </div>
 
-      {/* Main Center Area: Interactive Particle Canvas */}
-      <div className="z-10 w-full max-w-5xl flex flex-col items-center justify-center my-auto">
-        <div className="relative w-full flex justify-center items-center">
-          <canvas
-            ref={canvasRef}
-            className="cursor-crosshair select-none touch-none"
-            aria-label="Interactive particle display of Sifat Niloy"
-          />
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 text-center sm:px-8">
+        <p className="hero-in inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-xs sm:text-sm text-ink-faded shadow-sm backdrop-blur">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          {personal.availability}
+          <span className="hidden sm:inline text-ink-pencil">·</span>
+          <span className="hidden sm:inline">{personal.location}</span>
+        </p>
+
+        <h1 id="hero-title" className="sr-only">
+          Sifat Niloy, {personal.primaryTitles[currentRole]}
+        </h1>
+
+        <div className="hero-in mt-6 flex w-full justify-center sm:mt-8" style={{ animationDelay: '80ms' }}>
+          <ParticleName />
         </div>
 
-        {/* Dynamic Role Title */}
-        <div className="text-center mt-6 space-y-3">
-          <h2 className="text-xl md:text-3xl font-mono font-bold tracking-[0.25em] text-[#1e293b] uppercase">
-            {activeTitle}
-          </h2>
+        <p
+          key={currentRole}
+          className="mt-4 sm:mt-6 font-mono text-sm sm:text-lg md:text-xl font-semibold uppercase tracking-[0.2em] text-ink animate-fade-in"
+        >
+          {personal.primaryTitles[currentRole]}
+        </p>
 
-          {/* Sub-Pillars with Hand-drawn Highlighter Loop */}
-          <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 text-xs md:text-sm font-mono text-[#334155] pt-2">
-            <button
-              type="button"
-              onClick={() => onRoleChange?.('fullstack')}
-              className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                currentRole === 'fullstack'
-                  ? 'bg-[#fef08a] font-bold border border-[#1e293b] shadow-[1px_1px_0px_#1e293b]'
-                  : 'hover:bg-[#f4efe6] text-[#475569]'
-              }`}
-            >
-              FULL-STACK
-            </button>
-            <span className="text-[#94a3b8]">•</span>
-            <button
-              type="button"
-              onClick={() => onRoleChange?.('backend')}
-              className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                currentRole === 'backend'
-                  ? 'bg-[#fef08a] font-bold border border-[#1e293b] shadow-[1px_1px_0px_#1e293b]'
-                  : 'hover:bg-[#f4efe6] text-[#475569]'
-              }`}
-            >
-              BACKEND ENGINEER
-            </button>
-            <span className="text-[#94a3b8]">•</span>
-            <button
-              type="button"
-              onClick={() => onRoleChange?.('ai')}
-              className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                currentRole === 'ai'
-                  ? 'bg-[#fef08a] font-bold border border-[#1e293b] shadow-[1px_1px_0px_#1e293b]'
-                  : 'hover:bg-[#f4efe6] text-[#475569]'
-              }`}
-            >
-              AI & LLMs
-            </button>
-            <span className="text-[#94a3b8]">•</span>
-            <button
-              type="button"
-              onClick={() => onRoleChange?.('mobile')}
-              className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                currentRole === 'mobile'
-                  ? 'bg-[#fef08a] font-bold border border-[#1e293b] shadow-[1px_1px_0px_#1e293b]'
-                  : 'hover:bg-[#f4efe6] text-[#475569]'
-              }`}
-            >
-              MOBILE APP DEVELOPER
-            </button>
+        <p
+          key={`${currentRole}-tagline`}
+          className="mt-4 max-w-2xl text-base sm:text-lg text-ink-faded leading-relaxed text-pretty animate-fade-in"
+        >
+          {personal.taglines[currentRole]}{' '}
+          <span className="text-ink font-medium">Currently {personal.currentRole}.</span>
+        </p>
+
+        {/* Role lens */}
+        <div className="hero-in mt-6 flex flex-col items-center gap-2" style={{ animationDelay: '160ms' }}>
+          <span className="text-xs font-mono uppercase tracking-wider text-ink-light">View my profile as</span>
+          <div
+            role="radiogroup"
+            aria-label="Role focus"
+            className="inline-flex gap-0.5 sm:gap-1 rounded-xl border border-ink/10 bg-white/80 p-1 shadow-sm backdrop-blur"
+          >
+            {ROLE_LENSES.map((role) => {
+              const active = role.id === currentRole;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onRoleChange(role.id)}
+                  className={`whitespace-nowrap rounded-lg px-2.5 py-2.5 sm:py-1.5 text-[13px] sm:px-3 sm:text-sm font-medium transition-all ${
+                    active
+                      ? 'bg-ink text-white shadow-sm'
+                      : 'text-ink-faded hover:bg-paper-cream hover:text-ink'
+                  }`}
+                >
+                  {role.label}
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>
 
-      {/* Bottom Scroll Prompt & Smooth Scroll Down Trigger */}
-      <div className="z-10 flex flex-col items-center gap-2 mt-4">
-        <button
-          onClick={() => scrollTo('#about')}
-          className="group flex flex-col items-center gap-1.5 text-xs font-mono text-[#64748b] hover:text-[#1e293b] transition-colors"
+        {/* CTAs */}
+        <div
+          className="hero-in mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+          style={{ animationDelay: '240ms' }}
         >
-          <span className="font-handwriting text-lg text-[#2563eb]">Explore my work</span>
-          <div className="w-8 h-8 rounded-full border border-[#1e293b]/30 flex items-center justify-center bg-white shadow-sm group-hover:translate-y-1 transition-transform">
-            <ArrowDown className="w-4 h-4 text-[#1e293b]" />
+          <button type="button" onClick={() => scrollTo('#projects')} className="btn btn-primary justify-center">
+            View my work
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onOpenQuickView} className="btn btn-secondary justify-center">
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            View resume
+          </button>
+          <div className="flex items-center justify-center gap-2 sm:ml-1">
+            <a href={personal.github} target="_blank" rel="noreferrer" className="icon-btn" aria-label="GitHub profile">
+              <Github className="h-5 w-5" />
+            </a>
+            <a href={personal.linkedin} target="_blank" rel="noreferrer" className="icon-btn" aria-label="LinkedIn profile">
+              <Linkedin className="h-5 w-5" />
+            </a>
+            <a href={`mailto:${personal.email}`} className="icon-btn" aria-label={`Email ${personal.email}`}>
+              <Mail className="h-5 w-5" />
+            </a>
           </div>
-        </button>
+        </div>
+
       </div>
 
-      {/* Torn Paper Edge Bottom Transition with Jagged SVG Edge */}
-      <div className="absolute -bottom-1 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-20">
-        <svg
-          viewBox="0 0 1200 40"
-          preserveAspectRatio="none"
-          className="relative block w-full h-10 text-[#fbfaf6] fill-current drop-shadow-[0_-2px_2px_rgba(0,0,0,0.03)]"
-        >
-          <path d="M0,0 L25,12 L50,4 L80,16 L115,3 L150,18 L190,5 L230,17 L270,4 L310,19 L355,5 L400,16 L440,3 L485,20 L530,6 L570,18 L615,5 L660,17 L705,4 L750,21 L795,7 L840,19 L880,4 L925,18 L965,5 L1010,20 L1055,6 L1100,17 L1145,5 L1180,18 L1200,8 L1200,40 L0,40 Z" />
-        </svg>
-      </div>
+      <button
+        type="button"
+        onClick={() => scrollTo('#about')}
+        className="relative mx-auto mt-8 hidden flex-col items-center gap-1 text-xs font-mono uppercase tracking-widest text-ink-light hover:text-ink transition-colors [@media(min-height:760px)]:flex"
+      >
+        Scroll
+        <ArrowDown className="h-4 w-4 animate-bounce-slow" aria-hidden="true" />
+      </button>
     </section>
   );
 };
-

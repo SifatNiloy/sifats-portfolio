@@ -1,13 +1,18 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Height of the fixed navbar, used so anchored sections are not hidden beneath it. */
+export const NAV_OFFSET = 72;
+
+type ScrollTarget = string | number | HTMLElement;
+
 interface SmoothScrollContextType {
   lenis: Lenis | null;
-  scrollTo: (target: string | number | HTMLElement, options?: any) => void;
+  scrollTo: (target: ScrollTarget, options?: { offset?: number; immediate?: boolean }) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextType>({
@@ -17,87 +22,70 @@ const SmoothScrollContext = createContext<SmoothScrollContextType>({
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
 
+const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+
 export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lenis, setLenis] = useState<Lenis | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-    const lenisInstance = new Lenis({
-      duration: prefersReducedMotion ? 0.1 : 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: !prefersReducedMotion,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
-    });
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh).catch(() => undefined);
 
-    // Prevent browser auto-scroll restore on reload that disrupts pin calculations
-    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
-      window.history.scrollRestoration = 'manual';
+    // Native scrolling is already smooth on touch devices and is required for reduced motion.
+    if (prefersReducedMotion || isTouch) {
+      return () => window.removeEventListener('load', refresh);
     }
 
-    lenisRef.current = lenisInstance;
-    setLenis(lenisInstance);
+    const instance = new Lenis({ duration: 1.1, easing: easeOutExpo, smoothWheel: true });
+    lenisRef.current = instance;
+    setLenis(instance);
 
-    // Sync Lenis scroll with GSAP ScrollTrigger
-    lenisInstance.on('scroll', ScrollTrigger.update);
-
-    const tickerCallback = (time: number) => {
-      lenisInstance.raf(time * 1000);
-    };
-
-    gsap.ticker.add(tickerCallback);
+    instance.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => instance.raf(time * 1000);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Refresh ScrollTrigger calculations after layout and fonts stabilize
-    const refreshTimer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 150);
-
-    if (document.fonts) {
-      document.fonts.ready.then(() => {
-        ScrollTrigger.refresh();
-      });
-    }
-
     return () => {
-      clearTimeout(refreshTimer);
-      gsap.ticker.remove(tickerCallback);
-      lenisInstance.destroy();
+      window.removeEventListener('load', refresh);
+      gsap.ticker.remove(tick);
+      instance.destroy();
       lenisRef.current = null;
       setLenis(null);
     };
   }, []);
 
-  const scrollTo = (target: string | number | HTMLElement, options?: any) => {
+  const scrollTo = useCallback<SmoothScrollContextType['scrollTo']>((target, options) => {
+    const offset = options?.offset ?? (typeof target === 'number' ? 0 : -NAV_OFFSET);
+
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
-        offset: 0,
-        immediate: false,
-        duration: 1.4,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        ...options,
+        offset,
+        immediate: options?.immediate ?? false,
+        duration: 1.2,
+        easing: easeOutExpo,
       });
-    } else {
-      if (typeof target === 'string') {
-        const el = document.querySelector(target);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      } else if (typeof target === 'number') {
-        window.scrollTo({ top: target, behavior: 'smooth' });
-      } else if (target instanceof HTMLElement) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
+      return;
     }
-  };
 
-  return (
-    <SmoothScrollContext.Provider value={{ lenis, scrollTo }}>
-      {children}
-    </SmoothScrollContext.Provider>
-  );
+    let top: number | null = null;
+    if (typeof target === 'number') {
+      top = target;
+    } else {
+      const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
+      if (el) top = el.getBoundingClientRect().top + window.scrollY + offset;
+    }
+    if (top !== null) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduce || options?.immediate ? 'auto' : 'smooth' });
+    }
+  }, []);
+
+  const value = useMemo(() => ({ lenis, scrollTo }), [lenis, scrollTo]);
+
+  return <SmoothScrollContext.Provider value={value}>{children}</SmoothScrollContext.Provider>;
 };
-
