@@ -14,7 +14,7 @@ export interface ProjectItem {
   tag: string;
   year: string;
   context: string;
-  image?: string;
+  image: string;
   imageWebp?: string;
   url?: string;
   summary: string;
@@ -275,6 +275,8 @@ export const PORTFOLIO_DATA = {
       tag: 'Production · Pet care',
       year: '2026',
       context: 'Built at Nexulyze',
+      image: '/pawslyf.jpg',
+      imageWebp: '/pawslyf.webp',
       summary:
         'A pet-care platform that brings pet owners, independent doctors and veterinary organizations together across web and mobile apps.',
       highlights: [
@@ -284,6 +286,62 @@ export const PORTFOLIO_DATA = {
       tech: ['Node.js', 'TypeScript', 'Express.js', 'PostgreSQL', 'Docker'],
       links: [],
       note: 'Private codebase',
+    },
+    {
+      id: 'nearnative',
+      title: 'NearNative',
+      tag: 'Personal project · AI & language',
+      year: '2026',
+      context: 'Personal project',
+      image: '/nearnative.jpg',
+      imageWebp: '/nearnative.webp',
+      url: 'nearnative.sifatniloy.xyz',
+      summary:
+        'An English fluency platform for non-native speakers, with English–Bengali translation, speaking coaching and vocabulary extraction in one full-stack web app.',
+      highlights: [
+        'Translates between English, Bengali and phonetic Banglish.',
+        'Created a multithreaded background pipeline using OCR and speech-to-text to extract B2–C2 idioms and vocabulary from videos, audio and PDFs.',
+      ],
+      tech: ['Python', 'FastAPI', 'Pydantic', 'React', 'Vite', 'Tailwind CSS', 'SQLite', 'Google Gemini API', 'Whisper', 'Groq API', 'CUDA', 'PyMuPDF', 'Tesseract', 'EasyOCR', 'FFmpeg', 'Caddy'],
+      links: [{ label: 'Live site', url: 'https://nearnative.sifatniloy.xyz/', kind: 'live' }],
+    },
+    {
+      id: 'jobradar',
+      title: 'JobRadar',
+      tag: 'Personal project · AI job search',
+      year: '2026',
+      context: 'Personal project',
+      image: '/jobradar.jpg',
+      imageWebp: '/jobradar.webp',
+      url: 'jobradar.sifatniloy.xyz',
+      summary:
+        'An AI job search copilot that finds jobs from multiple sources and scores each one against your profile and resume. Upload a resume, get ranked jobs and track applications.',
+      highlights: [
+        'Sends Telegram alerts for strong matches.',
+        'Integrated Google Gemini for job-fit analysis, resume tailoring, a chat assistant and a voice mock-interview coach with speech-to-text feedback.',
+        'Uses multi-key, multi-model fallback to stay available when quotas are hit.',
+      ],
+      tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Python', 'Google Gemini API', 'REST APIs', 'GitHub Actions', 'Telegram Bot API', 'Caddy', 'PM2', 'Linux VPS'],
+      links: [{ label: 'Live site', url: 'https://jobradar.sifatniloy.xyz/', kind: 'live' }],
+    },
+    {
+      id: 'ielts-mock',
+      title: 'IELTS Mock',
+      tag: 'Personal project · AI & EdTech',
+      year: '2026',
+      context: 'Personal project',
+      image: '/ielts.jpg',
+      imageWebp: '/ielts.webp',
+      url: 'ielts.sifatniloy.xyz',
+      summary:
+        'Exam-realistic IELTS practice with official timing, question types and band scoring. Take a full mock test or a single section, for Academic or General Training.',
+      highlights: [
+        'Covers Listening, Reading, Writing and Speaking, with AI-voiced recordings in real accents.',
+        'An AI examiner marks writing tasks and recorded speaking answers.',
+        'Generates fresh tests in the background, each on a different subject.',
+      ],
+      tech: ['Next.js', 'React', 'Tailwind CSS'],
+      links: [{ label: 'Live site', url: 'https://ielts.sifatniloy.xyz/', kind: 'live' }],
     },
     {
       id: 'peubi',
@@ -330,8 +388,8 @@ export const PORTFOLIO_DATA = {
     },
     {
       name: 'YouTube',
-      handle: '@IMakeTutorialsToTeachMyself',
-      url: 'https://www.youtube.com/@IMakeTutorialsToTeachMyself',
+      handle: '@Eigenmind',
+      url: 'https://www.youtube.com/@Eigenmind-027',
       icon: 'youtube',
       title: 'Tech tutorials',
       description: 'Hands-on coding walkthroughs, full-stack setups and AI explainers.',

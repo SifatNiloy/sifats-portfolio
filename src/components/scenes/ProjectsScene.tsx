@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Database, Github, Globe, Lock, Server } from 'lucide-react';
+import { ArrowUpRight, Github, Globe, Lock } from 'lucide-react';
 import { PORTFOLIO_DATA, ProjectItem } from '../../data/portfolioData';
 import { SectionHeading } from '../ui/SectionHeading';
 
@@ -24,37 +24,9 @@ const BrowserFrame: React.FC<{ project: ProjectItem; children: React.ReactNode }
   </div>
 );
 
-const PawslyfDiagram: React.FC = () => {
-  const roles = ['Pet owners', 'Doctors', 'Org admins', 'Super admins'];
-  return (
-    <div className="relative flex aspect-[16/10] flex-col justify-center gap-4 bg-slate-950 p-5 sm:p-8 font-mono text-xs text-slate-300 blueprint-grid-dark">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {roles.map((r) => (
-          <div key={r} className="rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-2 text-center text-[11px] sm:text-xs">
-            {r}
-          </div>
-        ))}
-      </div>
-      <div className="mx-auto h-5 w-px bg-gradient-to-b from-slate-600 to-sky-400" aria-hidden="true" />
-      <div className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-sky-400/50 bg-sky-400/10 px-4 py-3">
-        <Server className="h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
-        <div>
-          <p className="font-semibold text-white">Role-based REST API</p>
-          <p className="text-[11px] text-slate-400">Auth · access control · org ↔ doctor links</p>
-        </div>
-      </div>
-      <div className="mx-auto h-5 w-px bg-gradient-to-b from-sky-400 to-emerald-400" aria-hidden="true" />
-      <div className="mx-auto flex items-center gap-2 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-emerald-200">
-        <Database className="h-4 w-4" aria-hidden="true" />
-        PostgreSQL · Docker
-      </div>
-    </div>
-  );
-};
-
 const ProjectMedia: React.FC<{ project: ProjectItem }> = ({ project }) => {
   const liveLink = project.links.find((l) => l.kind === 'live');
-  const body = project.image ? (
+  const body = (
     <picture>
       {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
       <img
@@ -62,13 +34,11 @@ const ProjectMedia: React.FC<{ project: ProjectItem }> = ({ project }) => {
         alt={`Screenshot of ${project.title}`}
         loading="lazy"
         decoding="async"
-        width={1024}
-        height={560}
+        width={1280}
+        height={800}
         className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
       />
     </picture>
-  ) : (
-    <PawslyfDiagram />
   );
 
   return (
@@ -95,7 +65,7 @@ export const ProjectsScene: React.FC = () => {
           kicker="Projects"
           id="projects-title"
           title="Selected work."
-          description="Production platforms I've engineered at work, plus a personal project I designed and shipped end to end."
+          description="Production platforms I've engineered at work, plus personal projects I designed and shipped end to end."
         />
 
         <div className="space-y-20 md:space-y-28">
